@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-Sales Manual</title>
+    <!-- 引入 html2pdf 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* --- Global Styles --- */
+        :root {
+            --primary-color: #4a9eff;
+            --bg-color: #1a1a1a;
+            --sidebar-width: 280px;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --hover-bg: #2a2a2a;
+            --card-bg: #252525;
+            --code-bg: #1e1e1e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Download PDF Button --- */
+        .download-pdf-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+
+        .download-pdf-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        .download-pdf-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-pdf-btn.loading {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #1e1e1e;
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 20px 0;
+            z-index: 100;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            padding: 0 20px 15px;
+            margin: 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-item > a {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #b0b0b0;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item > a:hover {
+            background-color: var(--hover-bg);
+            color: #fff;
+        }
+
+        .nav-item > a.active {
+            background-color: var(--hover-bg);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .nav-item.highlighted > a {
+            background-color: #3a3a20;
+            border-left-color: #d4a017;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+            color: #666;
+        }
+        
+        .nav-item.open > a .arrow {
+            transform: rotate(90deg);
+            color: var(--primary-color);
+        }
+
+        .submenu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background-color: #151515;
+            display: none; 
+            overflow: hidden;
+        }
+
+        .submenu.show {
+            display: block;
+        }
+
+        .submenu li a {
+            display: block;
+            padding: 10px 20px 10px 45px;
+            text-decoration: none;
+            color: #888;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+        }
+
+        .submenu li a:hover {
+            color: var(--primary-color);
+            background-color: #1e1e1e;
+        }
+
+        .submenu li a.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            background-color: #1e1e1e;
+            font-weight: bold;
+        }
+
+        /* 三级菜单缩进样式 */
+        .submenu .submenu {
+            background-color: #101010;
+            padding-left: 15px;
+        }
+        
+        .submenu .submenu li a {
+            padding-left: 60px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .submenu .submenu li a:hover {
+            color: var(--primary-color);
+            background-color: #1e1e1e;
+        }
+        
+        .submenu .submenu li a.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            background-color: #1e1e1e;
+            font-weight: bold;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 900px;
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            scroll-margin-top: 20px;
+        }
+
+        .section.highlighted {
+            border: 2px solid #d4a017;
+            background: linear-gradient(135deg, var(--card-bg) 0%, #2a2a20 100%);
+        }
+
+        .section.highlighted .section-title {
+            color: #ffd700;
+            border-bottom-color: var(--border-color);
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            color: #fff;
+        }
+        .content-block {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .content-block ol li {
+            text-align: left;
+        }
+
+        /* --- 统一所有内容块为灰色格式 --- */
+        .block-suggestion { 
+            background-color: #2a2a2a !important; 
+            border-left: 4px solid #666 !important; 
+        }
+        .block-presentation { 
+            background-color: #2a2a2a !important; 
+            border-left: 4px solid #666 !important; 
+        }
+        .block-warning { 
+            background-color: #2a2a2a !important; 
+            border-left: 4px solid #666 !important; 
+        }
+        .block-info { 
+            background-color: #2a2a2a !important; 
+            border-left: 4px solid #666 !important; 
+        }
+
+        .block-title {
+            color: #fff !important;
+        }
+        .block-title i { margin-right: 8px; font-style: normal; }
+
+        .version-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--card-bg);
+        }
+
+        .version-card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .version-card p {
+            color: #b0b0b0;
+        }
+
+        .version-tag {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .info-table th, .info-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+            color: var(--text-color);
+        }
+        .info-table th {
+            background-color: #333;
+            font-weight: bold;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: var(--primary-color);
+            color: #fff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            background: #3a8eef;
+        }
+
+        /* --- 封面专用样式 --- */
+        .cover-layout {
+            text-align: center;
+            padding: 20px 0;
+        }
+                /* 新增：封面副标题样式 */
+        .cover-subtitle {
+            font-size: 24px;              /* 比标题 32px 略小 */
+            color: #e0e0e0;               /* 白色/浅灰色 */
+            font-weight: bold;
+            margin: 10px 0 30px 0;        /* 上 10px，下 30px（与图片间距）*/
+            letter-spacing: 2px;          /* 字母间距，更美观 */
+            text-transform: uppercase;    /* 全部大写 */
+        }
+
+        .cover-image {
+            max-width: 65% !important;    /* 改为 65% 宽度 */
+            height: auto;
+            display: block;
+            margin: 30px auto;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+        /* --- 系统架构图片样式 --- */
+        .architecture-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+        .cover-details {
+            margin-top: 30px;
+            color: #999;
+            font-size: 16px;
+            line-height: 1.8;
+            display: flex;                    /* 改为 flex 布局 */
+            justify-content: center;          /* 水平居中 */
+            align-items: center;              /* 垂直居中 */
+            gap: 40px;                        /* 三个项目之间的间距 */
+            flex-wrap: wrap;                  /* 小屏幕自动换行 */
+        }
+
+        .cover-details p {
+            margin: 0;                        /* 移除段落默认边距 */
+            white-space: nowrap;              /* 防止文字换行 */
+        }
+
+        .cover-details strong {
+            color: var(--primary-color);
+        }
+        /* --- ADB 截图样式 --- */
+        .adb-screenshot {
+            display: block;
+            max-width: 100%;
+            width: 600px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* --- 可复制代码块样式 --- */
+        .code-block {
+            position: relative !important;
+            background-color: var(--code-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 3px !important;
+            padding: 6px 55px 6px 10px !important;
+            margin: 4px 0 !important;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace !important;
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+            color: #e0e0e0 !important;
+            overflow-x: auto !important;
+            white-space: pre !important;
+            text-align: left !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            min-height: 32px !important;
+            display: block !important;
+        }
+
+        .code-block * {
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.4 !important;
+        }
+
+        .code-block .copy-btn {
+            position: absolute !important;
+            top: 5px !important;
+            right: 5px !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 3px !important;
+            padding: 2px 6px !important;
+            font-size: 10px !important;
+            cursor: pointer !important;
+            color: #888 !important;
+            transition: all 0.2s !important;
+            line-height: 1.2 !important;
+            height: 16px !important;
+        }
+
+        .code-block .copy-btn:hover {
+            background: #333 !important;
+            color: #fff !important;
+        }
+
+        .code-block .copy-btn.copied {
+            color: #51cf66 !important;
+        }
+
+        .code-block code {
+            display: block !important;
+            text-align: left !important;
+            background: transparent !important;
+            color: #e0e0e0 !important;
+            font-size: 12px !important;
+            font-family: inherit !important;
+            line-height: 1.4 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        code {
+            padding: 0 !important;
+            margin: 0 !important;
+            line-height: inherit !important;
+        }
+
+        /* --- 版本历史样式 --- */
+        .version-history-link {
+            display: inline-block;
+            margin-left: 15px;
+            color: #888;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .version-history-link:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        .version-history-list {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #1a1a1a !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 4px;
+        }
+
+        .version-history-list.show {
+            display: block;
+        }
+
+        .version-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color) !important;
+        }
+
+        .version-item:last-child {
+            border-bottom: none !important;
+        }
+
+        .version-item .version-number {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .version-item .version-logs {
+            font-size: 11px;
+            color: #999 !important;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .version-item .version-logs ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+
+        .version-item .version-logs li {
+            margin: 3px 0;
+        }
+
+        .version-item .download-btn {
+            padding: 6px 12px;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .version-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        /* --- 第 8 节：灰色背景 --- */
+        #section8 .block-info,
+        #section8 .block-suggestion,
+        #section8 .block-warning,
+        #section8 .block-presentation {
+            background-color: #2a2a2a !important;
+            border-left: 4px solid #666 !important;
+        }
+
+        #section8 .block-title {
+            color: #fff;
+        }
+
+        /* --- 第 10 节：透明背景 --- */
+        #section10 .block-info,
+        #section10 .block-suggestion,
+        #section10 .block-warning,
+        #section10 .block-presentation {
+            background-color: transparent !important;
+            border-left: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 10px 0;
+        }
+        /* --- 功能表格样式 --- */
+        .function-table-container {
+            margin: 20px 0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .function-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background-color: #2a2a2a;
+        }
+
+        .function-table thead {
+            background-color: #333;
+        }
+
+        .function-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: bold;
+            color: #fff;
+            border: 1px solid #444;
+        }
+
+        .function-table td {
+            padding: 10px;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            vertical-align: middle;
+        }
+
+        /* 第一列（No.）蓝色 - 使用 class */
+        .function-table .col-no {
+            color: var(--primary-color) !important;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* 第二列（Category）蓝色 - 使用 class */
+        .function-table .col-category {
+            color: var(--primary-color) !important;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* 第三列和第四列保持白色 - 强制覆盖 */
+        .function-table .col-function,
+        .function-table .col-description {
+            color: #e0e0e0 !important;
+        }
+
+        .function-table tbody tr:nth-child(even) {
+            background-color: #252525;
+        }
+
+        .function-table tbody tr:hover {
+            background-color: #303030;
+        }
+        /* --- 响应式 --- */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { position: relative; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .download-pdf-btn {
+                top: 10px;
+                right: 10px;
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+
+        /* --- PDF 生成样式 --- */
+        .pdf-mode .sidebar {
+            display: none;
+        }
+        .pdf-mode .download-pdf-btn {
+            display: none;
+        }
+        .pdf-mode .main-content {
+            margin-left: 0;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Download PDF Button -->
+    <button class="download-pdf-btn" onclick="downloadPDF()">
+        📄 Download PDF
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>After-Sales Manual</h2>
+        <ul class="nav-list">
+            <li class="nav-item"><a href="#section1" class="active">1. Cover</a></li>
+            
+            <!-- 原第 8 项提前到这里，添加 highlighted 类 -->
+            <li class="nav-item highlighted"><a href="#section2">2. Important Notes ⚠️</a></li>
+            
+            <!-- 原第 2-7 项顺延，标号 +1 -->
+            <li class="nav-item"><a href="#section3">3. Preface / Letter to Users</a></li>
+            <li class="nav-item"><a href="#section4">4. Product Information</a></li>
+            <li class="nav-item"><a href="#section5">5. Installation / Update Guide</a></li>
+            <li class="nav-item"><a href="#section6">6. Return & Exchange Process</a></li>
+            <li class="nav-item"><a href="#section7">7. Daily Maintenance</a></li>
+            <li class="nav-item has-submenu" id="nav-section8">
+    <a href="javascript:void(0)" onclick="toggleSubmenu('nav-section8')">
+        <span>8. Troubleshooting</span>
+        <span class="arrow">▶</span>
+    </a>
+    <ul class="submenu" id="submenu-section8">
+        <li><a href="#section8-1">8.1 Connection Failures</a></li>
+        <li><a href="#section8-2">8.2 Unexpected Disconnections</a></li>
+        <li><a href="#section8-3">8.3 Installation Troubleshooting</a></li>
+        <li><a href="#section8-4">8.4 Other Issues</a></li>
+    </ul>
+</li>
+
+            
+            <!-- 第 9 项：三级菜单结构 -->
+            <li class="nav-item has-submenu" id="nav-section9">
+                <a href="javascript:void(0)" onclick="toggleSubmenu('nav-section9')">
+                    <span>9. Contact & Software Updates</span>
+                    <span class="arrow">▶</span>
+                </a>
+                <ul class="submenu" id="submenu-section9">
+                    <li><a href="#section9-contact">9.1 Contact Channels</a></li>
+                    
+                    <!-- 9.2 Software Update 带子菜单 -->
+                    <li class="nav-item has-submenu" id="nav-section9-2">
+                        <a href="javascript:void(0)" onclick="toggleSubmenu('nav-section9-2')">
+                            <span>9.2 Software Update</span>
+                            <span class="arrow">▶</span>
+                        </a>
+                        <ul class="submenu" id="submenu-section9-2">
+                            <li><a href="#brand-dpc">Dongfeng Peugeot-Citroën</a></li>
+                            <li><a href="#brand-df">Dongfeng</a></li>
+                            <li><a href="#brand-nammi">Nammi</a></li>
+                            <li><a href="#brand-voyah">Voyah</a></li>
+                            <li><a href="#brand-epi">eπ</a></li>
+                            <li><a href="#brand-mengshi">Mengshi</a></li>
+                            <li><a href="#brand-dlm">Dongfeng Liuzhou Motor</a></li>
+                            <li><a href="#brand-dcv">Dongfeng Commercial Vehicle</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <!-- 第 10-11 项保持不变 -->
+            <li class="nav-item"><a href="#section10">10. Disclaimer & Legal Terms</a></li>
+            <li class="nav-item"><a href="#section11">11. Appendix</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="manual-content">
+
+        <!-- 1. Cover -->
+        <section id="section1" class="section cover-layout">
+            <h1 class="section-title" style="border:none; font-size: 32px; color: var(--primary-color);">Product User Manual</h1>
+            
+            <!-- 新增副标题 -->
+            <h2 class="cover-subtitle">Car Connection Box</h2>
+            
+            <!-- 插入封面图片 -->
+            <img src="cover.png" alt="Product Cover" class="cover-image">
+            
+            <!-- 封面下方信息（横向排列）-->
+            <div class="cover-details">
+                <p><strong>Version:</strong> 1.0</p>
+                <p><strong>Date:</strong> March 2026</p>
+                <p><strong>Company:</strong> your company</p>
+            </div>
+        </section>
+
+        <!-- 2. Important Notes -->
+        <section id="section2" class="section highlighted">
+            <h1 class="section-title">2. Important Notes ⚠️</h1>
+            
+            <!-- Please Read Before Use -->
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Please Read Before Use</div>
+                <ul>
+                    <li>Please carefully read the following important notes before using this product to ensure safe and proper operation.</li>
+                </ul>
+            </div>
+            
+            <!-- Usage Security -->
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Usage Security</div>
+                <ul>
+                    <li>The operating voltage/current of the equipment is <strong>DC 5V/0.3A (MAX 5.2V/1A)</strong>. It is strictly prohibited to connect to power sources beyond the rated range; otherwise, the core components will be damaged.</li>
+                    <li>It is strictly prohibited to disassemble the sealed casing without authorization.</li>
+                    <li>The product is designed for external use. It is not recommended to install it inside the vehicle body. Otherwise, there is a risk of electromagnetic compatibility issues and excessive temperature leading to damage.</li>
+                </ul>
+            </div>
+            
+            <!-- Key Points（删除 📝）-->
+            <div class="content-block block-suggestion">
+                <div class="block-title">Key Points:</div>
+                <ul>
+                    <li>Read all safety warnings before installation</li>
+                    <li>Keep this manual for future reference</li>
+                    <li>Follow all local regulations and requirements</li>
+                    <li>Contact support if you have any questions</li>
+                </ul>
+            </div>
+        </section>
+        <!-- 3. Preface（原第 2 项，标号改为 3） -->
+        <section id="section3" class="section">
+            <h1 class="section-title">3. Preface / Letter to Users</h1>
+            <p>Thank you for choosing our product... (Write welcome message here)</p>
+        </section>
+
+        <!-- 4. Product Information -->
+        <section id="section4" class="section">
+            <h1 class="section-title">4. Product Information / Function Definition</h1>
+            
+            <!-- 产品规格（删除 📝）-->
+            <div class="content-block block-info">
+                <div class="block-title">Product Specifications (CA-18)</div>
+            </div>
+
+            <div class="function-table-container" style="overflow-x: auto; margin-bottom: 30px;">
+                <table class="function-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 200px;">Specification</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="col-category">Input</td>
+                            <td class="col-description">DC 5V±0.2V 0.5A</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Output</td>
+                            <td class="col-description">DC 5V±0.2V 1.0A</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Power</td>
+                            <td class="col-description">0.75W</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">WiFi Frequency</td>
+                            <td class="col-description">5150-5250MHz, 5725-5850MHz / 2412-2472MHz</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Upgrade Method</td>
+                            <td class="col-description">OTA Online Upgrade</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Product Size</td>
+                            <td class="col-description">50 x 46.6 x 13.6 mm</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Package Size</td>
+                            <td class="col-description">115 x 80 x 34 mm</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Net Weight</td>
+                            <td class="col-description">0.033 kg</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Gross Weight</td>
+                            <td class="col-description">0.106 kg</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Interface</td>
+                            <td class="col-description">USB Female Port, USB Male Port</td>
+                        </tr>
+                        <tr>
+                            <td class="col-category">Material</td>
+                            <td class="col-description">ABS + PC</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 系统架构（删除 📝）-->
+            <div class="content-block block-info">
+                <div class="block-title">System Architecture</div>
+            </div>
+
+            <!-- 插入系统架构图片 -->
+            <img src="4System Architecture.png" alt="System Architecture" class="architecture-image">
+
+            <!-- 功能定义（删除 📝）-->
+            <div class="content-block block-info">
+                <div class="block-title">Product Function Overview</div>
+                <p>The following table lists all available functions and operations of the product.</p>
+            </div>
+
+            <div class="function-table-container" style="overflow-x: auto;">
+                <table class="function-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">No.</th>
+                            <th style="width: 120px;">Category</th>
+                            <th style="width: 200px;">Function</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td rowspan="4" class="col-no">1-4</td>
+                            <td rowspan="4" class="col-category">Basic Functions</td>
+                            <td class="col-function">Software Installation/Uninstallation</td>
+                            <td class="col-description">ADB Installation, USB Installation</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Wake Up Box</td>
+                            <td class="col-description">Head Unit Main Interface, Floating Ball</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">First Phone Connection</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Auto Phone Connection</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">5</td>
+                            <td class="col-category">Multimedia</td>
+                            <td class="col-function">Music Control</td>
+                            <td class="col-description">Previous Track, Next Track, Play, Pause, Favorite</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2" class="col-no">6-7</td>
+                            <td rowspan="2" class="col-category">Phone</td>
+                            <td class="col-function">Phone Call</td>
+                            <td class="col-description">Answer, Hang Up</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Phone Operation_Call</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="3" class="col-no">8-10</td>
+                            <td rowspan="3" class="col-category">Steering Wheel Control</td>
+                            <td class="col-function">Multimedia</td>
+                            <td class="col-description">Previous Track, Next Track, Play, Pause</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Call</td>
+                            <td class="col-description">Answer, Hang Up</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Voice</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="5" class="col-no">11-15</td>
+                            <td rowspan="5" class="col-category">Voice Control</td>
+                            <td class="col-function">Wake Up</td>
+                            <td class="col-description">Main Interface</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Music</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Navigation</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Phone</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">App Switch</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2" class="col-no">16-17</td>
+                            <td rowspan="2" class="col-category">Map</td>
+                            <td class="col-function">Map Navigation</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Phone Operation_Map Navigation</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="4" class="col-no">18-21</td>
+                            <td rowspan="4" class="col-category">Others</td>
+                            <td class="col-function">Other Applications</td>
+                            <td class="col-description">Information Broadcast, Settings, Mini Games, etc.</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Floating Ball</td>
+                            <td class="col-description">Drag Floating Ball, Floating Ball Main Interface Button, Disconnect Button</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Floating Ball_Music</td>
+                            <td class="col-description">Previous Track, Next Track, Play, Pause</td>
+                        </tr>
+                        <tr>
+                            <td class="col-function">Exit to Main Interface</td>
+                            <td class="col-description">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <!-- 5. Installation Guide -->
+        <section id="section5" class="section">
+            <h1 class="section-title">5. Installation / Update Guide</h1>
+            
+            <!-- Method 1: ADB Installation -->
+            <h3 style="color: var(--primary-color); margin-top: 30px;">Method 1: ADB Installation</h3>
+            
+            <div class="content-block block-info">
+                <ol>
+                    <li>Enter the <strong>Head Unit Settings</strong> interface and enable the <strong>ADB switch</strong> (method to access ADB settings depends on the car model).</li>
+                    <li>Open the <span style="color: var(--primary-color); font-family: monospace;">platform-tools</span> directory on your computer, type <strong>cmd</strong> in the address bar, and press <strong>Enter</strong>.</li>
+                    <li>Connect the Head Unit and Computer using a <strong>USB Male-to-Male Cable</strong>.</li>
+                    <li>Check if the Head Unit address is obtained:<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><code>adb devices</code></div></li>
+                    <li>Execute the following commands sequentially:<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><code>adb root</code></div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><code>adb remount</code></div></li>
+                    <li>Install the APK (ensure APK is in the correct path):<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><code>adb install com.bz.CA08.Adapter.apk</code></div></li>
+                    <li>Launch the software main interface:<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><code>adb shell am start -n com.bz.CA08.Adapter/cn.manstep.phonemirrorBox.MainActivity</code></div></li>
+                    <li>If you need to enable the software floating ball: Click <strong>Settings</strong> (bottom right) → <strong>Advanced Settings</strong> → <strong>Quick ball</strong>.</li>
+                    <li>Enter the Head Unit Settings interface and <strong>disable the ADB switch</strong>.</li>
+                    <li>Plug in the Box to use.</li>
+                </ol>
+                <p style="margin-top: 15px; color: #ff6b6b; font-size: 13px;"><strong>Note:</strong> For some vehicle models with different situations, please contact the dealer.</p>
+            </div>
+
+            <!-- Method 2: USB Drive Installation -->
+            <h3 style="color: var(--primary-color); margin-top: 30px;">Method 2: USB Drive Installation</h3>
+
+            <div class="content-block block-info">
+                <ol>
+                    <li>Insert the installation USB drive into your computer. Copy the installation file into the USB drive and rename it to: <strong style="color: var(--primary-color); font-family: monospace;">com.bz.CA08.Adapter.apk</strong></li>
+                    <li>Insert the USB drive into the corresponding USB port on the Head Unit.</li>
+                    <li>Wait for installation to complete. The software icon will appear on the Head Unit desktop.</li>
+                    <li>Remove the USB drive, plug in the Box, and it is ready to use.</li>
+                </ol>
+            </div>
+
+        </section>
+        <!-- 6. Return & Exchange（原第 5 项，标号改为 6） -->
+        <section id="section6" class="section">
+            <h1 class="section-title">6. Return & Exchange Process</h1>
+            <p>Insert specific return/exchange policy text or flowchart here.</p>
+        </section>
+
+        <!-- 7. Daily Maintenance & Care -->
+        <section id="section7" class="section">
+            <h1 class="section-title">7. Daily Maintenance & Care</h1>
+            
+            <div class="content-block block-suggestion">
+                <div class="block-title">Maintenance Recommendations</div>
+                <ul>
+                    <li>It is suggested to re-connect the hardware each week to refresh the hardware connection ports.</li>
+                    <li>The hardware and cables are not waterproof. Do not pour liquids directly into the hardware.</li>
+                    <li>The accessory wiring harness is a vulnerable component. It is recommended to replace one every three months to ensure stability.</li>
+                    <li>The product is designed for external use. It is not recommended to install it inside the vehicle body. Otherwise, there is a risk of electromagnetic compatibility issues and excessive temperature leading to damage.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 8. Troubleshooting -->
+        <section id="section8" class="section">
+            <h1 class="section-title">8. Troubleshooting / FAQ</h1>
+            
+            <!-- 8.1 Connection Failures -->
+            <h3 id="section8-1" style="color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 30px;">8.1 Connection Failures</h3>
+            
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Interface shows "Please connect hardware first" (White Text)</div>
+                <ul>
+                    <li>Box not powered: Check if the data cable is plugged in correctly and if the box light is on. Try replacing the data cable.</li>
+                    <li>Data cable reversed: Ensure the cable is connected to the end with the car icon on the box.</li>
+                    <li>Box malfunction: Try replacing the box to verify.</li>
+                </ul>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Interface shows "Please connect hardware first" (Red Text)</div>
+                <ul>
+                    <li>Keep the box plugged in, click Settings (bottom right), scroll to the bottom and click "Restore Default Settings". Try multiple times.</li>
+                    <li>Unplug and replug the box.</li>
+                    <li>Restart the car head unit.</li>
+                    <li>Box firmware is too old: Contact the dealer to upgrade the firmware.</li>
+                </ul>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">Box Bluetooth Cannot Connect</div>
+                <ul>
+                    <li>Unplug and replug the box.</li>
+                    <li>On your phone, "Forget" the box's Bluetooth name.</li>
+                    <li>Reconnect the box Bluetooth.</li>
+                </ul>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">iPhone Shows "Accessory Not Supported" When Connecting Bluetooth</div>
+                <p>Try replacing the data cable. If the issue persists, please contact after-sales service.</p>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">Stuck on "Connecting" After Bluetooth Connection</div>
+                <p>Delete the box's Bluetooth and WiFi connections. Go to Phone Settings > General > CarPlay, delete the record, restart the phone, and reconnect.</p>
+            </div>
+
+            <!-- 8.2 Unexpected Disconnections -->
+            <h3 id="section8-2" style="color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 30px;">8.2 Unexpected Disconnections</h3>
+
+            <!-- Automatic Disconnection 移到最上面，保留感叹号 -->
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Automatic Disconnection in Good Signal Areas</div>
+                <ul>
+                    <li>Keep the box plugged in, click Settings (bottom right), scroll to bottom and click "Restore Default Settings", then try reconnecting.</li>
+                    <li>Unplug and replug the box, then reconnect.</li>
+                    <li>"Forget" the box Bluetooth, turn off and on phone WiFi and Bluetooth, then reconnect.</li>
+                    <li>Go to Phone Settings > General > CarPlay, delete the record, restart phone, and reconnect.</li>
+                    <li>Go to App Settings (bottom right) > Advanced Settings > Wireless Settings, change to a different WiFi frequency band.</li>
+                </ul>
+                <p><strong>Note:</strong> If the above methods fail, please contact after-sales service.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">Disconnection on Bumpy Roads or When Touching the Box</div>
+                <p>Check if the data cable is plugged in securely. Try replacing the data cable. If disconnections remain frequent, please contact after-sales service.</p>
+            </div>
+
+            <div class="content-block block-info">
+                <div class="block-title">Disconnection in Tunnels, Mountains, or Poor Signal Areas</div>
+                <p>This is normal. Reconnect after leaving the area.</p>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">Disconnection After Making a Phone Call</div>
+                <p>Unplug and replug the box and restart the phone. If unresolved, contact after-sales service.</p>
+            </div>
+
+            <!-- 8.3 Installation Troubleshooting -->
+            <h3 id="section8-3" style="color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 30px;">8.3 Installation Troubleshooting</h3>
+
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Troubleshooting (If address is not obtained):</div>
+                <p>If the Head Unit address is not obtained, please check the following. After troubleshooting, continue with subsequent operations.</p>
+                <ul>
+                    <li><strong>ADB Switch:</strong> Is the Head Unit ADB switch enabled normally? (Does the software version support ADB? Please confirm with the car model supplier).</li>
+                    <li><strong>USB Cable:</strong> Is the USB Male-to-Male cable functioning normally? (Check harness and connection).</li>
+                </ul>
+            </div>
+
+            <!-- 8.4 Other Issues -->
+            <h3 id="section8-4" style="color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 30px;">8.4 Other Issues</h3>
+
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Interface Prompts "Program Exception, Exiting" Followed by Crash</div>
+                <p>Keep the box plugged in, click Settings (bottom right), scroll to bottom and click "Restore Default Settings", then try reconnecting. If it still crashes, contact after-sales service.</p>
+            </div>
+
+            <div class="content-block block-info">
+                <div class="block-title">No Sound from Head Unit or Sound Comes from Phone</div>
+                <p>Switch the phone audio source to CarPlay.</p>
+            </div>
+
+        </section>
+        <!-- 9.1 Contact Channels -->
+        <section id="section9-contact" class="section">
+            <h1 class="section-title">9.1 Contact Channels</h1>
+            <div class="content-block block-info">
+                <div class="block-title">Contact Information</div>
+                <ul>
+                    <li><strong>Hotline:</strong> 400-123-4567</li>
+                    <li><strong>Email:</strong> support@example.com</li>
+                    <li><strong>Business Hours:</strong> Monday to Friday 9:00 AM - 6:00 PM</li>
+                </ul>
+            </div>
+        </section>
+        <!-- 9.2 Software Update -->
+        <section id="section9-update" class="section">
+            <h1 class="section-title">9.2 Software Update</h1>
+            
+            <!-- 神龙 -->
+            <div id="brand-dpc" class="version-card">
+                <h3 style="color: var(--primary-color);">Dongfeng Peugeot-Citroën</h3>
+                <p>Download link and update instructions for Dongfeng Peugeot-Citroën models.</p>
+                
+                <!-- C3-XR M44K -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">C3-XR M44K</p>
+                    <a href="https://drive.google.com/file/d/1fPpqdNPyAP3R15ehwRZSOTeTr0JDl62U/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 东风 -->
+            <div id="brand-df" class="version-card">
+                <h3 style="color: var(--primary-color);">Dongfeng</h3>
+                <p>Download link and update instructions for Dongfeng models.</p>
+                
+                <!-- Huge M57 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <div class="version-header">
+                        <p style="margin: 0; font-weight: bold; color: #555;">Huge M57</p>
+                        <span id="m57-history-link" class="version-history-link" onclick="toggleVersionHistory('m57-history-link', 'm57-history-list')">Update Logs & History Versions >></span>
+                    </div>
+                    <a href="https://drive.google.com/file/d/1kCnrwRpSgpBWpeMCWmTODyaf2YkE0Pzm/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px; margin-top: 10px;">
+                        Download Update Package
+                    </a>
+                    
+                    <!-- 版本历史列表 -->
+                    <div id="m57-history-list" class="version-history-list">
+                        <div class="version-item">
+                            <div class="version-number">V20260320 (Latest)</div>
+                            <div class="version-logs">
+                                <strong>Update Logs:</strong>
+                                <ul>
+                                    <li>Fixed connection stability issues</li>
+                                    <li>Optimized startup speed by 30%</li>
+                                    <li>Added support for new vehicle models</li>
+                                </ul>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1kCnrwRpSgpBWpeMCWmTODyaf2YkE0Pzm/view?usp=sharing" 
+                               target="_blank" 
+                               class="download-btn">
+                                Download Update Package
+                            </a>
+                        </div>
+                        
+                        <div class="version-item">
+                            <div class="version-number">V20250920</div>
+                            <div class="version-logs">
+                                <strong>Update Logs:</strong>
+                                <ul>
+                                    <li>Improved Bluetooth pairing success rate</li>
+                                    <li>Fixed audio sync issues during calls</li>
+                                    <li>UI improvements for settings menu</li>
+                                </ul>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1kCnrwRpSgpBWpeMCWmTODyaf2YkE0Pzm/view?usp=sharing" 
+                               target="_blank" 
+                               class="download-btn">
+                                Download Update Package
+                            </a>
+                        </div>
+                        
+                        <div class="version-item">
+                            <div class="version-number">V20250320</div>
+                            <div class="version-logs">
+                                <strong>Update Logs:</strong>
+                                <ul>
+                                    <li>Initial release for Huge M57</li>
+                                    <li>Basic CarPlay functionality</li>
+                                    <li>Support for Android Auto</li>
+                                </ul>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1kCnrwRpSgpBWpeMCWmTODyaf2YkE0Pzm/view?usp=sharing" 
+                               target="_blank" 
+                               class="download-btn">
+                                Download Update Package
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shine C65 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Shine C65</p>
+                    <a href="https://drive.google.com/file/d/1sKOXCeKWKQ9vJQxnt1lSx8NigAqsCydU/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Shine S01 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Shine S01</p>
+                    <a href="https://drive.google.com/file/d/1cQPKbzP0QFVZEt9Sw7-EYdv0ktyGdBtp/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Haoji G59 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Haoji G59</p>
+                    <a href="https://drive.google.com/file/d/1H-1-YYYlap3C0eKmBLd6uyjkOHHPjro8/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Haoji G59B -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Haoji G59B</p>
+                    <a href="https://drive.google.com/file/d/142mjsRw_fvxOdz28hvkPCKNGXDsDEidA/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Yixuan Max G35 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Yixuan Max G35</p>
+                    <a href="https://drive.google.com/file/d/1h-5A3WEfuHMV-1FKvAGaDuFgdLI3K7DM/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- SKY L7 P57 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">SKY L7 P57</p>
+                    <a href="https://drive.google.com/file/d/10kKyNkK9bCxxNtDqg5bp4qJtHKII8Tak/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 纳米 -->
+            <div id="brand-nammi" class="version-card">
+                <h3 style="color: var(--primary-color);">Nammi</h3>
+                <p>Download link and update instructions for Nammi models.</p>
+                
+                <!-- S31 安第斯 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">S31 Andes</p>
+                    <a href="https://drive.google.com/file/d/1j4oWmpEBBcazKDQ7RAqBDOZQsJUkvIwo/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- S31 爱琴海 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">S31 Aegean Sea</p>
+                    <a href="https://drive.google.com/file/d/1mYXqKh2YJohOIrBQ891GfurvcDcKtliW/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- S31 国版 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">S31 China Version</p>
+                    <a href="https://drive.google.com/file/d/1EQZNtpgmcz1kqejPFnLk97Do7saYqhK3/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 新纳米 S31O 海外 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">New Nammi S31O Overseas</p>
+                    <a href="https://drive.google.com/file/d/1pKAT0ibQR5jzb6kr2h82ZBK0YfkBAQ4J/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 新纳米 S32O 海外 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">New Nammi S32O Overseas</p>
+                    <a href="https://drive.google.com/file/d/1Xq-p488D15wMHslj6fhbP9HmWDogGg4L/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 岚图 -->
+            <div id="brand-voyah" class="version-card">
+                <h3 style="color: var(--primary-color);">Voyah</h3>
+                <p>Download link and update instructions for Voyah models.</p>
+                
+                <!-- Free H97X -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Free H97X</p>
+                    <a href="https://drive.google.com/file/d/1mU6I4GZ2HZ8hg9mxiMWC5pcSxGcfTQiw/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Free H97Y -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Free H97Y</p>
+                    <a href="https://drive.google.com/file/d/19UvJCnehYHgTF1KXxw8fse-bcs3LOZbx/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- Free H97Z -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Free H97Z</p>
+                    <a href="https://drive.google.com/file/d/1uFvdPJ3jx6_UwAdKOAK9t-EkOjyYfdoq/view?usp=drive_link" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 梦想家 H56Z -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Dreamer H56Z</p>
+                    <a href="https://drive.google.com/file/d/1ScQEj33_wX2Q34PZVg9tDdZ-P-3WFg6T/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 梦想家 H56Y -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Dreamer H56Y</p>
+                    <a href="https://drive.google.com/file/d/1DZ0m67oOnMPCccUiEiLPFJYNbm5c6Nlj/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 追光 H53Y -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">Zhuiguang H53Y</p>
+                    <a href="https://drive.google.com/file/d/1JeZ_uO0ML1HdDjxQvSJgGuOzmNo1zMSS/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 奕派 -->
+            <div id="brand-epi" class="version-card">
+                <h3 style="color: var(--primary-color);">eπ</h3>
+                <p>Download link and update instructions for eπ models.</p>
+                
+                <!-- 007 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">007</p>
+                    <a href="https://drive.google.com/file/d/1FD4cj4gxmoRzsDXFF4BPor_2MQqZuZbA/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+
+                <!-- 008 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">008</p>
+                    <a href="https://drive.google.com/file/d/1OaW_5Li8mJevj7GzV_qUtrVuK7LyMEE-/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 猛士 -->
+            <div id="brand-mengshi" class="version-card">
+                <h3 style="color: var(--primary-color);">M-Hero</h3>
+                <p>Download link and update instructions for M-Hero models.</p>
+                
+                <!-- 817 -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">817</p>
+                    <a href="https://drive.google.com/file/d/1kLMslKS7y2FDu21DP1QUVk-x0twt0kXu/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 柳汽 -->
+            <div id="brand-dlm" class="version-card">
+                <h3 style="color: var(--primary-color);">Dongfeng Liuzhou Motor</h3>
+                <p>Download link and update instructions for Dongfeng Liuzhou Motor models.</p>
+                
+                <!-- T5 EVO -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0; font-weight: bold; color: #555;">T5 EVO</p>
+                    <a href="https://drive.google.com/file/d/1b_U_Fn8N0oQZRSu1YRvEmoFfhL5cKEZv/view?usp=sharing" 
+                       target="_blank" 
+                       class="download-btn"
+                       style="padding: 8px 15px; font-size: 13px;">
+                        Download Update Package
+                    </a>
+                </div>
+            </div>
+
+            <!-- 东风商用 -->
+            <div id="brand-dcv" class="version-card">
+                <h3 style="color: var(--primary-color);">Dongfeng Commercial Vehicle</h3>
+                <p>Download link and update instructions for Dongfeng Commercial Vehicle models.</p>
+                <a href="https://drive.google.com/drive/folders/YOUR_FOLDER_ID" 
+                   target="_blank" 
+                   class="download-btn">
+                    Download Update Package
+                </a>
+            </div>
+
+        </section>
+        <!-- 10. Disclaimer & Legal Terms -->
+        <section id="section10" class="section">
+            <h1 class="section-title">10. Disclaimer & Legal Terms</h1>
+            
+            <div class="content-block block-info">
+                <div class="block-title">Legal Notice:</div>
+                <p>Please read the following terms carefully before using this product. Using this product indicates that you have read, understood, and agree to be bound by all terms below.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">1. Data Loss Disclaimer</div>
+                <p>1.1 The company is not responsible for data recovery or any losses resulting from data loss, damage, or inability to recover due to product repair, upgrade, reset, or failure.</p>
+                <p>1.2 Users should regularly backup important data. Risks of data loss due to failure to backup are borne by the user.</p>
+                <p>1.3 It is recommended to backup data before sending for repair, or choose the company's data protection service (if available).</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">2. Indirect Loss Disclaimer</div>
+                <p>2.1 Indirect losses such as business interruption, profit loss, or reputation damage caused by product failure, downtime, repair, or upgrade are not within the company's compensation scope.</p>
+                <p>2.2 The company's maximum liability shall not exceed the product purchase price or repair cost.</p>
+                <p>2.3 For critical business scenarios, users are advised to configure redundant systems or backup solutions to reduce risks.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">3. Product Usage Risks</div>
+                <p>3.1 Users should use the product correctly according to this manual. Damage caused by improper operation, misuse, or abuse is not covered under warranty.</p>
+                <p>3.2 Unauthorized modification, disassembly, or repair may cause product damage or safety hazards. Consequences are borne by the user.</p>
+                <p>3.3 This product is not suitable for critical scenarios involving personal safety (e.g., medical devices, aviation control). Please contact the company separately for such use cases.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">4. Policy Change Rights</div>
+                <p>4.1 The company reserves the final right to interpret and modify after-sales service policies, warranty terms, fee standards, etc.</p>
+                <p>4.2 Policy changes will be notified to users through official website, email, or other methods. Changed policies take effect from the date of publication.</p>
+                <p>4.3 If users disagree with the changed policies, they may stop using the product or service. Continued use indicates acceptance of changes.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">5. Intellectual Property</div>
+                <p>5.1 All trademarks, patents, copyrights, trade secrets, and other intellectual property rights involved in this manual and product belong to the company.</p>
+                <p>5.2 Without written permission, users may not copy, distribute, or modify the content of this manual, nor reverse engineer, decompile, or disassemble the product.</p>
+                <p>5.3 The content of this manual is for reference only. Please refer to the latest version for updates.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">6. Third-Party Links Disclaimer</div>
+                <p>6.1 This manual may contain links to third-party websites or services. The company is not responsible for the accuracy, legality, or security of third-party content.</p>
+                <p>6.2 Users access third-party links at their own risk. It is recommended to read third-party privacy policies and terms of use.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">7. Force Majeure</div>
+                <p>7.1 The company is not responsible for service interruption or data loss caused by force majeure factors such as natural disasters, war, strikes, government actions, cyber attacks, or power outages.</p>
+                <p>7.2 After a force majeure event, the company will make every effort to reduce losses and restore services promptly.</p>
+            </div>
+
+            <div class="content-block block-suggestion">
+                <div class="block-title">8. Applicable Law & Jurisdiction</div>
+                <p>8.1 This disclaimer and related legal terms are governed by the laws of <strong>[Country/Region]</strong>.</p>
+                <p>8.2 Any disputes arising from this product or service shall be resolved through friendly negotiation. If negotiation fails, submit to the competent people's court in <strong>[City]</strong> for litigation.</p>
+                <p>8.3 If any provision of this disclaimer is deemed invalid or unenforceable, it does not affect the validity of other provisions.</p>
+            </div>
+
+            <div class="content-block block-presentation">
+                <div class="block-title">📞 9. Legal Terms Inquiry</div>
+                <p>For any questions about the above terms, please contact:</p>
+                <p>Legal Department Email: <strong>legal@yourcompany.com</strong></p>
+                <p>Hotline: <strong>400-XXX-XXXX</strong></p>
+            </div>
+
+            <div class="content-block block-warning">
+                <div class="block-title">⚠️ Important Notice</div>
+                <p>This template is for reference only. Before formal use, please have it reviewed by the company's legal department and adjust according to local laws and company circumstances.</p>
+            </div>
+        </section>
+
+        <!-- 11. Appendix -->
+        <section id="section11" class="section">
+            <h1 class="section-title">11. Appendix</h1>
+            
+            <div class="content-block block-info">
+                <div class="block-title">Purpose:</div>
+                <p>Provide practical tools for users and after-sales personnel to quickly reference and use.</p>
+            </div>
+        </section>
+    <script>
+        // 1. Toggle Submenu (支持三级菜单)
+        function toggleSubmenu(navId) {
+            const navItem = document.getElementById(navId);
+            const submenuId = 'submenu-' + navId.replace('nav-', '');
+            const submenu = document.getElementById(submenuId);
+            
+            if (submenu.classList.contains('show')) {
+                submenu.classList.remove('show');
+                navItem.classList.remove('open');
+            } else {
+                submenu.classList.add('show');
+                navItem.classList.add('open');
+            }
+        }
+
+        // 2. 复制代码功能
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement;
+            const code = codeBlock.querySelector('code').innerText;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✓ Copied!';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                btn.innerHTML = '✗ Error';
+                setTimeout(() => {
+                    btn.innerHTML = '📋 Copy';
+                }, 2000);
+            });
+        }
+        // 切换版本历史列表
+        function toggleVersionHistory(linkId, listId) {
+            const list = document.getElementById(listId);
+            const link = document.getElementById(linkId);
+            
+            if (list.classList.contains('show')) {
+                list.classList.remove('show');
+                link.innerHTML = 'Update Logs & History Versions >>';
+            } else {
+                list.classList.add('show');
+                link.innerHTML = 'Update Logs & History Versions <<';
+            }
+        }
+        // 3. Click Navigation Highlight
+        const allLinks = document.querySelectorAll('.nav-list a');
+
+        allLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                allLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 4. Scroll Listener
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            allLinks.forEach(link => {
+                link.classList.remove('active');
+                if (current && link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                    
+                    const parentLi = link.closest('.submenu');
+                    if(parentLi) {
+                        parentLi.classList.add('show');
+                        const parentNavId = parentLi.id.replace('submenu-', 'nav-');
+                        document.getElementById(parentNavId).classList.add('open');
+                    }
+                }
+            });
+        });
+
+        // 5. Download PDF Function
+        function downloadPDF() {
+            const btn = document.querySelector('.download-pdf-btn');
+            const content = document.getElementById('manual-content');
+            
+            if (btn.classList.contains('loading')) {
+                return;
+            }
+            
+            btn.classList.add('loading');
+            btn.innerHTML = '⏳ Generating...';
+            
+            const date = new Date();
+            const fileName = `After-Sales-Manual-${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}.pdf`;
+            
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     fileName,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            
+            document.body.classList.add('pdf-mode');
+            
+            html2pdf().set(opt).from(content).save().then(() => {
+                document.body.classList.remove('pdf-mode');
+                btn.classList.remove('loading');
+                btn.innerHTML = '📄 Download PDF';
+            }).catch(err => {
+                console.error('PDF generation failed:', err);
+                document.body.classList.remove('pdf-mode');
+                btn.classList.remove('loading');
+                btn.innerHTML = '📄 Download PDF';
+                alert('PDF generation failed. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>
